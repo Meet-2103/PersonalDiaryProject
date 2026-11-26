@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sketch 01 — Diary Workspace Variants</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 24px;
+      background: #F4EFE6;
+      color: #241E18;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    h1 { font-family: Georgia, serif; font-weight: 500; margin-bottom: 6px; }
+    .sub { color: #6E6256; margin-bottom: 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #FCF9F2;
+      border: 1px solid #DFD5C5;
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card h2 { font-family: Georgia, serif; margin: 0; font-size: 1.3rem; }
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #F3E2D8;
+      color: #9B4D2B;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card p { color: #5C5248; font-size: 0.92rem; line-height: 1.55; margin: 0; }
+    .card ul { margin: 0; padding-left: 18px; color: #5C5248; font-size: 0.88rem; line-height: 1.6; }
+    .open-btn {
+      display: inline-block;
+      text-align: center;
+      padding: 10px 14px;
+      background: #9B4D2B;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .open-btn:hover { background: #7D3B1F; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Sketch 01 · Personal AI Diary Workspace</h1>
+    <p class="sub">Warm Editorial / Paper Journal — 3 layout &amp; interaction variants grounded in <code>/api/v1/notes</code>.</p>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="pill">Variant A</span>
+          <h2>Two-Page Folio</h2>
+          <p>Classic open-notebook spread: structured daily sections &amp; proactive prompt on the left, tabbed RAG Search / On This Day / Summaries on the right.</p>
+        </div>
+        <ul>
+          <li>Balanced writing + retrieval side-by-side</li>
+          <li>4-route intent chips (Exact, Behavioral, Longitudinal, Point Fact)</li>
+          <li>Best when referencing past notes while writing</li>
+        </ul>
+        <a class="open-btn" href="variant-a-folio.html">Open Variant A →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="pill">Variant B</span>
+          <h2>Focused Atelier + Drawer</h2>
+          <p>Centered, distraction-free paper canvas with a toggleable Memory Drawer (<code>⌘K</code>) for RAG search, rollups, and On This Day.</p>
+        </div>
+        <ul>
+          <li>Maximum calm &amp; focus while journaling</li>
+          <li>AI memory stays hidden until summoned</li>
+          <li>Best for deep daily reflection first</li>
+        </ul>
+        <a class="open-btn" href="variant-b-atelier.html">Open Variant B →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="pill">Variant C</span>
+          <h2>Chronicle 3-Pane Desk</h2>
+          <p>Power-user archive desk: date &amp; rollup rail on the left, entry editor + entity preview in the center, and persistent AI synthesis on the right.</p>
+        </div>
+        <ul>
+          <li>Fast switching between dates &amp; Weekly/Monthly/Yearly rollups</li>
+          <li>Shows extracted entities/mood tags inline</li>
+          <li>Best for heavy review &amp; longitudinal analysis</li>
+        </ul>
+        <a class="open-btn" href="variant-c-chronicle.html">Open Variant C →</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

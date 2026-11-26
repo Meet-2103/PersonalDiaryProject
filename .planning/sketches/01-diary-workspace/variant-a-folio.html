@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Variant A — Two-Page Folio | Personal AI Diary</title>
+  <style>
+    :root {
+      --bg: #F3EDE2;
+      --paper: #FCF9F2;
+      --paper-alt: #F7F2E7;
+      --ink: #241E18;
+      --muted: #6E6256;
+      --border: #DFD5C5;
+      --accent: #9B4D2B;
+      --accent-soft: #F3E2D8;
+      --sage: #3D6352;
+      --sage-soft: #E3EDE8;
+      --serif: "Georgia", "Cambria", "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: #EFE8DA;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: #813E21; color: #fff; }
+    main.spread {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      max-width: 1440px;
+      width: 100%;
+      margin: 22px auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(36, 30, 24, 0.08);
+      overflow: hidden;
+    }
+    .page-left {
+      padding: 30px 36px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .page-right {
+      padding: 26px 30px;
+      background: var(--paper-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .date-row h2 {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      margin: 0;
+      font-weight: 500;
+    }
+    .prompt-banner {
+      background: var(--sage-soft);
+      border-left: 3px solid var(--sage);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .prompt-banner strong { color: var(--sage); display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      background: #FFFDF9;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .section-title-input {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      width: 100%;
+      outline: none;
+    }
+    .time-pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    textarea.section-body {
+      width: 100%;
+      min-height: 92px;
+      border: none;
+      background: transparent;
+      resize: vertical;
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--ink);
+      outline: none;
+    }
+    .editor-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--paper);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--paper);
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .answer-box {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      line-height: 1.6;
+      font-size: 0.94rem;
+    }
+    .route-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .citation {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .citation-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 4px;
+      font-family: var(--mono);
+    }
+    .toast {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--sage);
+      font-weight: 500;
+    }
+    @media (max-width: 960px) {
+      main.spread { grid-template-columns: 1fr; margin: 10px; }
+      .page-left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Folio &amp; Memory</h1>
+      <span class="badge">Variant A · Two-Page Spread</span>
+    </div>
+    <div class="header-meta">
+      <span>Endpoint: <code>/api/v1/notes</code></span>
+      <a class="btn" href="index.html">Compare Variants</a>
+    </div>
+  </header>
+
+  <main class="spread">
+    <section class="page-left">
+      <div class="date-row">
+        <div>
+          <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">Today's Entry</div>
+          <h2>Thursday, November 26, 2026</h2>
+        </div>
+        <span class="time-pill">entryDate: 2026-11-26</span>
+      </div>
+
+      <div class="prompt-banner">
+        <div>
+          <strong>Proactive Prompt · /prompt-me</strong>
+          <span id="prompt-text">You mentioned feeling energized after morning walks three times this week — what shifted your focus today?</span>
+        </div>
+        <button class="btn" onclick="insertPrompt()">Use Prompt</button>
+      </div>
+
+      <div id="sections-container" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="section-card">
+          <div class="section-header">
+            <input class="section-title-input" value="Morning Clarity &amp; Deep Work" />
+            <span class="time-pill">08:45 AM</span>
+          </div>
+          <textarea class="section-body">Started the morning without checking messages. Sketched out the Spring AI diary architecture and noticed how much calmer my pace feels when I block two hours before noon.</textarea>
+        </div>
+        <div class="section-card">
+          <div class="section-header">
+            <input class="section-title-input" value="Afternoon Reflection" />
+            <span class="time-pill">04:20 PM</span>
+          </div>
+          <textarea class="section-body">Energy dipped after lunch, but a quick 15-minute walk outside reset my concentration. Want to keep tracking whether afternoon walks help sleep quality.</textarea>
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn" onclick="addSection()">+ Add Section</button>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span id="save-toast" class="toast">Saved &amp; queued for 768-dim embedding</span>
+          <button class="btn btn-primary" onclick="saveEntry()">Save &amp; Embed Entry</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="page-right">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('search', this)">Ask My Diary</button>
+        <button class="tab" onclick="switchTab('onthisday', this)">On This Day</button>
+        <button class="tab" onclick="switchTab('summaries', this)">Rollup Summaries</button>
+      </div>
+
+      <div id="panel-search" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="search-box">
+          <input id="query-input" value="When do I feel most focused during the day?" />
+          <button class="btn btn-primary" onclick="runSearch()">Ask</button>
+        </div>
+        <div class="chips">
+          <span class="chip" onclick="presetQuery('What happened on November 12?', 'EXACT_TIMEFRAME')">Exact Timeframe</span>
+          <span class="chip" onclick="presetQuery('Why does my afternoon energy dip?', 'BEHAVIORAL_PATTERN')">Behavioral Pattern</span>
+          <span class="chip" onclick="presetQuery('How has my routine evolved this year?', 'LONGITUDINAL_REFLECTION')">Longitudinal</span>
+          <span class="chip" onclick="presetQuery('What book did Priya recommend?', 'SEMANTIC_POINT_FACT')">Point Fact</span>
+        </div>
+
+        <div class="answer-box">
+          <div id="route-badge" class="route-tag">ROUTE: BEHAVIORAL_PATTERN</div>
+          <div id="answer-text">
+            Across your recent entries, your highest focus consistently occurs between <strong>8:00 AM and 11:30 AM</strong> when you delay checking messages. Afternoon dips around 2:30 PM are reliably mitigated by short outdoor walks.
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">Source Citations (ContextSourceCitation)</div>
+          <div class="citation">
+            <div class="citation-meta"><span>2026-11-24 · Morning Routine</span><span>score: 0.91</span></div>
+            "Two uninterrupted hours before noon produced my cleanest architectural work all month."
+          </div>
+          <div class="citation">
+            <div class="citation-meta"><span>2026-11-19 · Evening Check-in</span><span>score: 0.87</span></div>
+            "Walked around the block at 3 PM; came back and finished the pgvector query refactor."
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-onthisday" style="display:none; flex-direction:column; gap:10px;">
+        <div class="answer-box">
+          <div class="route-tag">ON THIS DAY · NOV 26</div>
+          <p style="margin:0 0 8px 0;"><strong>2025-11-26 — First Prototype Notes</strong></p>
+          <p style="margin:0; color:var(--muted);">"Wrote down the idea of a private AI diary that doesn't just store text, but remembers patterns across months."</p>
+        </div>
+      </div>
+
+      <div id="panel-summaries" style="display:none; flex-direction:column; gap:10px;">
+        <div class="answer-box">
+          <div class="route-tag">WEEKLY ROLLUP · NOV 17–23</div>
+          <p style="margin:0;">Consistent deep-work mornings (5/7 days). Recurring theme: balancing backend architecture rigor with daily outdoor breaks.</p>
+        </div>
+        <div class="answer-box">
+          <div class="route-tag">MONTHLY ROLLUP · NOVEMBER 2026</div>
+          <p style="margin:0;">Major milestone: completed core RAG routing and automated summary rollups. Mood trend steady and constructive.</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function addSection() {
+      const container = document.getElementById('sections-container');
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const card = document.createElement('div');
+      card.className = 'section-card';
+      card.innerHTML = `<div class="section-header"><input class="section-title-input" placeholder="Section title..." /><span class="time-pill">${now}</span></div><textarea class="section-body" placeholder="Write your thoughts..."></textarea>`;
+      container.appendChild(card);
+    }
+    function insertPrompt() {
+      const container = document.getElementById('sections-container');
+      const promptText = document.getElementById('prompt-text').textContent;
+      const card = document.createElement('div');
+      card.className = 'section-card';
+      card.innerHTML = `<div class="section-header"><input class="section-title-input" value="Prompt Reflection" /><span class="time-pill">Now</span></div><textarea class="section-body">${promptText}\n\n</textarea>`;
+      container.appendChild(card);
+    }
+    function saveEntry() {
+      const toast = document.getElementById('save-toast');
+      toast.style.display = 'inline';
+      setTimeout(() => { toast.style.display = 'none'; }, 2800);
+    }
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['search', 'onthisday', 'summaries'].forEach(p => {
+        document.getElementById('panel-' + p).style.display = p === name ? 'flex' : 'none';
+      });
+    }
+    function presetQuery(q, route) {
+      document.getElementById('query-input').value = q;
+      document.getElementById('route-badge').textContent = 'ROUTE: ' + route;
+      const answers = {
+        EXACT_TIMEFRAME: 'On November 12, 2026, you wrapped up the database schema setup for daily_user_notes and celebrated with filter coffee in the evening.',
+        BEHAVIORAL_PATTERN: 'Across your recent entries, afternoon dips around 2:30 PM are reliably mitigated by short outdoor walks and avoiding heavy meetings right after lunch.',
+        LONGITUDINAL_REFLECTION: 'Compared to early 2026, your entries show a steady shift from fragmented late-night coding to structured morning deep-work blocks.',
+        SEMANTIC_POINT_FACT: 'Priya recommended "Designing Data-Intensive Applications" during your October 14 coffee catch-up.'
+      };
+      document.getElementById('answer-text').textContent = answers[route];
+    }
+    function runSearch() {
+      const q = document.getElementById('query-input').value.trim();
+      if (!q) return;
+      document.getElementById('route-badge').textContent = 'ROUTE: SEMANTIC_POINT_FACT';
+      document.getElementById('answer-text').textContent = 'Simulated RAG synthesis for: "' + q + '" — grounded in your pgvector diary chunks.';
+    }
+  </script>
+</body>
+</html>
+

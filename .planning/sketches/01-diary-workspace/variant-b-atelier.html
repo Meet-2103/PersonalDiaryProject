@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Variant B — Focused Atelier &amp; Memory Drawer | Personal AI Diary</title>
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --surface: #FFFFFF;
+      --ink: #1F1B16;
+      --muted: #766B5D;
+      --line: #E6DEC8;
+      --accent: #7A4B2A;
+      --accent-bg: #F4EAE0;
+      --serif: "Georgia", "Palatino Linotype", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 28px;
+      background: rgba(250, 246, 238, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+    .pill { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-dark { background: var(--ink); color: #FAF6EE; border-color: var(--ink); }
+    .canvas {
+      max-width: 720px;
+      margin: 44px auto 90px;
+      padding: 0 24px;
+    }
+    .date-kicker {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    h1.entry-heading {
+      font-family: var(--serif);
+      font-size: 2.35rem;
+      font-weight: 400;
+      margin: 0 0 24px 0;
+      line-height: 1.2;
+    }
+    .whisper-prompt {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 0;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-style: italic;
+      font-family: var(--serif);
+    }
+    .block {
+      margin-bottom: 26px;
+      padding-left: 16px;
+      border-left: 2px solid var(--line);
+    }
+    .block:focus-within { border-left-color: var(--accent); }
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .block-title {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      outline: none;
+      width: 75%;
+    }
+    .block-time { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .block textarea {
+      width: 100%;
+      min-height: 100px;
+      border: none;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      line-height: 1.75;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+    /* Slide-over Memory Drawer */
+    .drawer {
+      position: fixed;
+      top: 57px;
+      right: 0;
+      bottom: 0;
+      width: 410px;
+      max-width: 92vw;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      box-shadow: -12px 0 32px rgba(31, 27, 22, 0.08);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(0);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+    .drawer.closed { transform: translateX(105%); }
+    .drawer h3 { font-family: var(--serif); margin: 0; font-size: 1.25rem; }
+    .drawer-nav { display: flex; gap: 8px; }
+    .drawer-nav button {
+      flex: 1;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .drawer-nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: var(--bg);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .route-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">Atelier Journal</span>
+      <span class="pill">Variant B · Distraction-Free + Drawer</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn" href="index.html" style="text-decoration:none;">Compare Variants</a>
+      <button class="btn" onclick="toggleDrawer()">Memory Drawer (⌘K)</button>
+      <button class="btn btn-dark" onclick="alert('Submitted POST /api/v1/notes')">Publish Entry</button>
+    </div>
+  </header>
+
+  <main class="canvas">
+    <div class="date-kicker">Thursday · November 26, 2026</div>
+    <h1 class="entry-heading">Quiet mornings &amp; building with patience</h1>
+
+    <div class="whisper-prompt">
+      <span>"What small habit made today noticeably steadier than last week?"</span>
+      <button class="btn" onclick="addReflectBlock()">Answer Prompt</button>
+    </div>
+
+    <div id="blocks">
+      <div class="block">
+        <div class="block-meta">
+          <input class="block-title" value="Morning Pages" />
+          <span class="block-time">08:15</span>
+        </div>
+        <textarea>Keeping the workspace calm makes writing feel effortless. Today I want to focus on separating the core API cleanly from the frontend design experiments.</textarea>
+      </div>
+      <div class="block">
+        <div class="block-meta">
+          <input class="block-title" value="Midday Note" />
+          <span class="block-time">13:40</span>
+        </div>
+        <textarea>Reviewed the weekly summary generated last Sunday. Having a single paragraph summarizing seven days makes patterns obvious without rereading everything.</textarea>
+      </div>
+    </div>
+
+    <button class="btn" onclick="addEmptyBlock()">+ New Section Block</button>
+  </main>
+
+  <aside id="memory-drawer" class="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Memory Drawer</h3>
+      <button class="btn" onclick="toggleDrawer()">Close</button>
+    </div>
+    <div class="drawer-nav">
+      <button class="active" onclick="showDrawerTab('ask', this)">RAG Search</button>
+      <button onclick="showDrawerTab('rollups', this)">Summaries</button>
+      <button onclick="showDrawerTab('history', this)">On This Day</button>
+    </div>
+
+    <div id="d-ask" style="display:flex; flex-direction:column; gap:10px;">
+      <input id="d-q" style="padding:9px 11px; border:1px solid var(--line); border-radius:6px; font-size:0.9rem;" placeholder="Ask anything across your diary..." value="How do I handle afternoon fatigue?" />
+      <button class="btn btn-dark" onclick="runDrawerAsk()">Search Memories</button>
+      <div class="card">
+        <span class="route-pill" id="d-route">BEHAVIORAL_PATTERN</span>
+        <div id="d-answer">You consistently regain clarity after 15-minute walks and lighter lunches, especially on days with heavy architecture work.</div>
+      </div>
+      <div class="card" style="font-size:0.82rem;">
+        <div style="color:var(--muted); font-family:var(--mono); margin-bottom:4px;">2026-11-19 · Afternoon Reset (0.89)</div>
+        "Stepped outside for 15 minutes at 3 PM; energy bounced back immediately."
+      </div>
+    </div>
+
+    <div id="d-rollups" style="display:none; flex-direction:column; gap:10px;">
+      <div class="card"><span class="route-pill">DAILY · 2026-11-25</span><div>Focused backend refactoring day; wrapped up codebase mapping and documented technical debt.</div></div>
+      <div class="card"><span class="route-pill">WEEKLY · W47</span><div>Strong morning momentum, steady sleep, and clear project milestones.</div></div>
+      <div class="card"><span class="route-pill">YEARLY · 2026</span><div>Year of shipping resilient AI-assisted tools and building consistent reflection habits.</div></div>
+    </div>
+
+    <div id="d-history" style="display:none; flex-direction:column; gap:10px;">
+      <div class="card"><span class="route-pill">2025-11-26</span><div>"First sketch of a personal memory vault backed by embeddings."</div></div>
+    </div>
+  </aside>
+
+  <script>
+    function toggleDrawer() {
+      document.getElementById('memory-drawer').classList.toggle('closed');
+    }
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleDrawer();
+      }
+    });
+    function addEmptyBlock() {
+      const d = document.createElement('div');
+      d.className = 'block';
+      d.innerHTML = `<div class="block-meta"><input class="block-title" placeholder="Section title" /><span class="block-time">Now</span></div><textarea placeholder="Continue writing..."></textarea>`;
+      document.getElementById('blocks').appendChild(d);
+    }
+    function addReflectBlock() {
+      const d = document.createElement('div');
+      d.className = 'block';
+      d.innerHTML = `<div class="block-meta"><input class="block-title" value="Reflection" /><span class="block-time">Now</span></div><textarea>What made today steadier: </textarea>`;
+      document.getElementById('blocks').appendChild(d);
+    }
+    function showDrawerTab(tab, btn) {
+      document.querySelectorAll('.drawer-nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['ask', 'rollups', 'history'].forEach(t => {
+        document.getElementById('d-' + t).style.display = t === tab ? 'flex' : 'none';
+      });
+    }
+    function runDrawerAsk() {
+      const q = document.getElementById('d-q').value;
+      document.getElementById('d-route').textContent = 'SEMANTIC_POINT_FACT';
+      document.getElementById('d-answer').textContent = 'Synthesized answer for "' + q + '" using top-k pgvector citations.';
+    }
+  </script>
+</body>
+</html>
+

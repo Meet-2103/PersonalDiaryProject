@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Variant C — Chronicle Desk (3-Pane Archive + AI) | Personal AI Diary</title>
+  <style>
+    :root {
+      --bg: #EFEAE0;
+      --rail: #E7E0D3;
+      --paper: #FBF8F1;
+      --ink: #231F1A;
+      --muted: #6C6257;
+      --border: #D8CFC0;
+      --accent: #8C3B2B;
+      --accent-soft: #F2DFDB;
+      --serif: "Georgia", serif;
+      --sans: system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 22px;
+      background: var(--rail);
+      border-bottom: 1px solid var(--border);
+    }
+    .title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+    .tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-left: 8px; }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .desk {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 250px 1fr 360px;
+      overflow: hidden;
+    }
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .rail h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .nav-item {
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--paper); color: var(--accent); font-weight: 500; }
+    .editor-pane {
+      background: var(--paper);
+      padding: 28px 34px;
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+    }
+    .ai-pane {
+      background: #F5F0E6;
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .entry-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #FFFDF8;
+    }
+    .entry-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      min-height: 85px;
+      outline: none;
+      resize: vertical;
+    }
+    .entity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .entity-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ai-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .mono { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+    @media (max-width: 1024px) {
+      .desk { grid-template-columns: 1fr; height: auto; }
+      body { height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="title">Chronicle Desk</span>
+      <span class="tag">Variant C · 3-Pane Archive + AI</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn" href="index.html">Compare Variants</a>
+      <button class="btn btn-accent" onclick="alert('Saved note & triggered async summary check')">Save Note</button>
+    </div>
+  </header>
+
+  <div class="desk">
+    <nav class="rail">
+      <div>
+        <h4>Recent Entries</h4>
+        <div class="nav-item active" onclick="selectDate('2026-11-26', 'Today · Nov 26')">Nov 26 · Today</div>
+        <div class="nav-item" onclick="selectDate('2026-11-25', 'Yesterday · Nov 25')">Nov 25 · Codebase Map</div>
+        <div class="nav-item" onclick="selectDate('2026-11-24', 'Nov 24')">Nov 24 · Morning Flow</div>
+      </div>
+      <div>
+        <h4>Summary Rollups</h4>
+        <div class="nav-item">Daily · Nov 25</div>
+        <div class="nav-item">Weekly · Week 47</div>
+        <div class="nav-item">Monthly · Nov 2026</div>
+        <div class="nav-item">Yearly · 2026</div>
+      </div>
+      <div>
+        <h4>On This Day</h4>
+        <div class="ai-card" style="font-size:0.8rem;">
+          <div class="mono">2025-11-26</div>
+          "Started designing an AI diary with grounded citations."
+        </div>
+      </div>
+    </nav>
+
+    <section class="editor-pane">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 id="active-date-title" style="font-family:var(--serif); margin:0;">Today · Nov 26</h2>
+        <span class="mono" id="active-date-iso">2026-11-26</span>
+      </div>
+
+      <div class="entry-box">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <strong style="font-family:var(--serif);">Morning Intention</strong>
+          <span class="mono">09:00</span>
+        </div>
+        <textarea>Sketching three UI directions for the diary workspace before writing any frontend framework code. Keeping the editorial warmth makes reading old entries feel inviting.</textarea>
+      </div>
+
+      <div class="entry-box">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <strong style="font-family:var(--serif);">Architecture Notes</strong>
+          <span class="mono">12:15</span>
+        </div>
+        <textarea>Confirmed all 4 RAG routes in DiarySearchService work cleanly with pgvector metadata filters. Next up will be picking our favorite frontend layout.</textarea>
+      </div>
+
+      <div class="entity-bar">
+        <span>Extracted Preview:</span>
+        <span class="entity-chip">Mood: 8/10</span>
+        <span class="entity-chip">Topic: UI Sketching</span>
+        <span class="entity-chip">Tech: pgvector</span>
+      </div>
+    </section>
+
+    <aside class="ai-pane">
+      <div style="font-family:var(--serif); font-size:1.1rem; font-weight:600;">AI Memory Synthesis</div>
+      <div style="display:flex; gap:6px;">
+        <input id="c-query" style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:5px;" value="What patterns show up in my November notes?" />
+        <button class="btn btn-accent" onclick="runChronicleQuery()">Go</button>
+      </div>
+      <div class="ai-card">
+        <div class="mono" id="c-route">BEHAVIORAL_PATTERN</div>
+        <div id="c-answer" style="margin-top:6px;">
+          Your November entries consistently pair structured morning planning with deliberate afternoon breaks. Technical milestones are documented clearly alongside mood check-ins.
+        </div>
+      </div>
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Grounded Citations</div>
+      <div class="ai-card" style="font-size:0.82rem;">
+        <div class="mono">2026-11-24 · Morning Flow (0.92)</div>
+        "Structured mornings keep the rest of the day calm and predictable."
+      </div>
+      <div class="ai-card" style="font-size:0.82rem;">
+        <div class="mono">2026-11-18 · Reflection (0.85)</div>
+        "Short walks after lunch noticeably improve late-afternoon focus."
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function selectDate(iso, label) {
+      document.getElementById('active-date-iso').textContent = iso;
+      document.getElementById('active-date-title').textContent = label;
+    }
+    function runChronicleQuery() {
+      const q = document.getElementById('c-query').value.trim();
+      if (!q) return;
+      document.getElementById('c-route').textContent = 'LONGITUDINAL_REFLECTION';
+      document.getElementById('c-answer').textContent = 'Longitudinal synthesis for "' + q + '" across daily and weekly summaries.';
+    }
+  </script>
+</body>
+</html>
+

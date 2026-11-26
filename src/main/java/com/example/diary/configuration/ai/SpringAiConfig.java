@@ -35,9 +35,10 @@ public class SpringAiConfig {
 
     // 2. Embedding Model Bean for VectorStore
     @Bean
-    public EmbeddingModel embeddingModel(@Value("${spring.ai.google.genai.api-key}") String apiKey) {
+    public EmbeddingModel embeddingModel(
+            @Value("${spring.ai.google.genai.api-key}") String apiKey,
+            @Value("${spring.ai.google.genai.embedding.model:gemini-embedding-2}") String modelName) {
         Client client = Client.builder().apiKey(apiKey).build();
-        String modelName = "gemini-embedding-2";
         return new AbstractEmbeddingModel() {
             @Override
             public EmbeddingResponse call(EmbeddingRequest request) {
@@ -45,7 +46,7 @@ public class SpringAiConfig {
                 List<String> instructions = request.getInstructions();
 
                 for (int i = 0; i < instructions.size(); i++) {
-                    String text = instructions.get(i);
+                    String text = instructions.get(i) != null ? instructions.get(i) : "";
                     com.google.genai.types.EmbedContentConfig config = com.google.genai.types.EmbedContentConfig.builder()
                             .outputDimensionality(768)
                             .build();
@@ -54,6 +55,10 @@ public class SpringAiConfig {
                             .flatMap(list -> list.stream().findFirst())
                             .flatMap(ContentEmbedding::values)
                             .orElse(List.of());
+
+                    if (values.isEmpty()) {
+                        throw new IllegalStateException("Gemini embedding response returned an empty vector for model: " + modelName);
+                    }
 
                     float[] vector = new float[values.size()];
                     for (int j = 0; j < values.size(); j++) {

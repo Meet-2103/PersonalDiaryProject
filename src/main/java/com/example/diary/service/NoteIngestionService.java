@@ -1,5 +1,6 @@
 package com.example.diary.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,11 +11,14 @@ import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.diary.dto.ExtractedData;
+import com.example.diary.dto.NoteDateOverview;
 import com.example.diary.dto.NoteSectionDto;
 import com.example.diary.dto.UserNoteBatchRequest;
 import com.example.diary.entity.DailyUserNote;
@@ -63,12 +67,17 @@ public class NoteIngestionService {
             DailyUserNote savedNote = noteRepository.save(note);
             savedNotes.add(savedNote);
 
+            String category = (section.category() != null && !section.category().isBlank())
+                    ? section.category()
+                    : "General";
+            String clientTimestamp = request.clientTimestamp() != null ? request.clientTimestamp() : "";
+
             Map<String, Object> metadata = Map.of(
                     "note_id", savedNote.getId(),
                     "entry_date", request.entryDate().toString(),
-                    "client_timestamp", request.clientTimestamp(),
+                    "client_timestamp", clientTimestamp,
                     "timezone", request.timezone() != null ? request.timezone() : "UTC",
-                    "category", section.category(),
+                    "category", category,
                     "context_type", "personal_note");
 
             Document rawDocument = new Document(section.content(), metadata);
@@ -84,6 +93,31 @@ public class NoteIngestionService {
         }
 
         return savedNotes;
+    }
+
+    public List<DailyUserNote> getNotesByDate(LocalDate date) {
+        return noteRepository.findByNoteDateOrderByCreatedAtAsc(date);
+    }
+
+    public List<NoteDateOverview> getAvailableDates() {
+        return noteRepository.findNoteDateOverviews();
+    }
+
+    @Transactional
+    public DailyUserNote updateNote(Long id, NoteSectionDto payload) {
+        DailyUserNote note = noteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found: " + id));
+        note.setCategory(payload.category());
+        note.setContent(payload.content());
+        return noteRepository.save(note);
+    }
+
+    @Transactional
+    public void deleteNote(Long id) {
+        if (!noteRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found: " + id);
+        }
+        noteRepository.deleteById(id);
     }
 
     @Async

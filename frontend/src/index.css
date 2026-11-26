@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-parchment-bg: #EFEAE0;
+  --color-paper: #FBF8F1;
+  --color-paper-bright: #FFFDF8;
+  --color-rail: #E7E0D3;
+  --color-ai-pane: #F5F0E6;
+  --color-ink: #231F1A;
+  --color-muted: #6C6257;
+  --color-border: #D8CFC0;
+  --color-accent: #8C3B2B;
+  --color-accent-soft: #F2DFDB;
+  --color-danger: #9E2A2B;
+  --color-success: #3A6B4C;
+
+  --font-serif: "Georgia", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --bg: #EFEAE0;
+  --paper: #FBF8F1;
+  --paper-bright: #FFFDF8;
+  --rail: #E7E0D3;
+  --ai-pane: #F5F0E6;
+  --ink: #231F1A;
+  --muted: #6C6257;
+  --border: #D8CFC0;
+  --accent: #8C3B2B;
+  --accent-soft: #F2DFDB;
+  --danger: #9E2A2B;
+  --success: #3A6B4C;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.chronicle-focus {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C3B2B];
+}
